@@ -1,0 +1,119 @@
+{
+  "classes": {
+    "Pastry": 126,
+    "Z_Scratch": 152,
+    "K_Scatch": 313,
+    "Stains": 58,
+    "Dirtiness": 44,
+    "Bumps": 321,
+    "Other_Faults": 538
+  },
+  "extremos": {
+    "Pixels_Areas": 317,
+    "Sum_of_Luminosity": 318,
+    "LogOfAreas": 5,
+    "Steel_Plate_Thickness": 191
+  },
+  "escalas": {
+    "Pixels_Areas": [
+      2.0,
+      37334.0
+    ],
+    "Sum_of_Luminosity": [
+      250.0,
+      3918209.0
+    ],
+    "LogOfAreas": [
+      0.301,
+      4.5721
+    ],
+    "Steel_Plate_Thickness": [
+      40.0,
+      300.0
+    ]
+  },
+  "correlacoes": [
+    {
+      "a": "TypeOfSteel_A300",
+      "b": "TypeOfSteel_A400",
+      "rho": -1.0
+    },
+    {
+      "a": "Pixels_Areas",
+      "b": "LogOfAreas",
+      "rho": 0.9999999975924594
+    },
+    {
+      "a": "Y_Minimum",
+      "b": "Y_Maximum",
+      "rho": 0.9999999261697886
+    },
+    {
+      "a": "Outside_X_Index",
+      "b": "Log_X_Index",
+      "rho": 0.9884984171537524
+    },
+    {
+      "a": "Pixels_Areas",
+      "b": "Sum_of_Luminosity",
+      "rho": 0.9835674915127203
+    },
+    {
+      "a": "Sum_of_Luminosity",
+      "b": "LogOfAreas",
+      "rho": 0.9835674649904137
+    },
+    {
+      "a": "LogOfAreas",
+      "b": "SigmoidOfAreas",
+      "rho": 0.975998496563187
+    },
+    {
+      "a": "Pixels_Areas",
+      "b": "SigmoidOfAreas",
+      "rho": 0.975998494213431
+    }
+  ],
+  "aco": {
+    "A300": 621,
+    "A400": 931
+  },
+  "medianas": {
+    "Pixels_Areas": {
+      "Pastry": 210.5,
+      "Z_Scratch": 152.0,
+      "K_Scatch": 6298.0,
+      "Stains": 16.0,
+      "Dirtiness": 130.5,
+      "Bumps": 121.0,
+      "Other_Faults": 146.0
+    },
+    "Sum_of_Luminosity": {
+      "Pastry": 21221.0,
+      "Z_Scratch": 16793.0,
+      "K_Scatch": 658162.0,
+      "Stains": 2072.5,
+      "Dirtiness": 16076.0,
+      "Bumps": 12847.0,
+      "Other_Faults": 16962.0
+    },
+    "LogOfAreas": {
+      "Pastry": 2.32325,
+      "Z_Scratch": 2.18175,
+      "K_Scatch": 3.7992,
+      "Stains": 1.2041,
+      "Dirtiness": 2.11545,
+      "Bumps": 2.0828,
+      "Other_Faults": 2.1644
+    },
+    "Steel_Plate_Thickness": {
+      "Pastry": 70.0,
+      "Z_Scratch": 70.0,
+      "K_Scatch": 40.0,
+      "Stains": 50.0,
+      "Dirtiness": 100.0,
+      "Bumps": 70.0,
+      "Other_Faults": 70.0
+    }
+  }
+}

@@ -1,0 +1,10 @@
+.deps/
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+data/raw/
+models/
+.env
+kaggle.json
+results/.avaliacao-em-curso
