@@ -1,20 +1,43 @@
-﻿# Diário do projeto
+# Diário do projeto
 
-## 07/12/2026 — sessão de implementação (America/Araguaina)
+## 07/12/2026 — Comecei pelos dados e terminei com o teste reservado
 
-- A pasta estava vazia, sem instruções locais, Git ou remoto. Python 3.14.7 estava disponível apenas com pip. Implementação e execução assistidas por Codex.
-- Objetivo da sessão: adquirir e auditar os dados reais, executar a comparação e documentar o teste reservado.
-- Instalação inicial bloqueada com WinError 10013 no acesso ao PyPI. Repetição com acesso de rede autorizado. A consulta UCI confirmou 1.941 registros, 27 entradas, sete indicadores de resposta e licença CC BY 4.0 na fonte original. O endpoint público do Kaggle entregou um ZIP com faults.csv, sem autenticação.
-- Protocolo definido antes de consultar o teste: selecionar por F1 macro externo, com tolerância 0,005 para priorizar menor custo e complexidade. Semente 42, cinco folds externos e três internos. Serão 2 × 5 × 12 × 3 = 360 ajustes internos mais dez reajustes externos para os candidatos de busca. Uma busca final de 36 ajustes internos só será necessária se vencer um candidato ajustado. O treinamento usa um processo por nível.
-- Repositório Git local inicializado em main, sem remoto. Verificação do hardware via CIM foi bloqueada. A variável de ambiente informou oito processadores lógicos.
-- Antes do treinamento, a conferência numérica com Decimal encontrou igualdade entre a cópia oficial do Kaggle e Faults.NNA da UCI, linha por linha, nas 34 colunas. O API público retornou versão 1 e campo de licença “Other (specified in description)”. A descrição atribui a origem a Semeion/UCI; a licença CC BY 4.0 consta na ficha UCI. Foi fixado o SHA-256 do CSV verificado.
-- O KaggleHub 1.0.3 baixou a versão 1 sem exigir autenticação. A inspeção encontrou faults.csv e um marcador de cache. Leitura e auditoria corresponderam ao SHA-256 fixado. A cópia obtida pelo endpoint público serviu para verificar a origem, e o experimento usou o arquivo adquirido pelo KaggleHub.
-- A primeira chamada a pytest no contexto restrito encontrou PermissionError nos arquivos da instalação por pip. A execução foi retomada em contexto autorizado, com as dependências locais e versões fixadas em requirements.txt.
-- A primeira suíte executável teve seis testes aprovados e um erro de esquema: a propriedade feature_names_in_ do Pipeline consultava a primeira etapa, que era uma string passthrough nos modelos sem escala. Troquei essa etapa por um ColumnTransformer que repassa as 27 colunas e registra seu esquema. A correção foi feita antes do treinamento oficial.
-- A suíte passou após a correção (7/7). A divisão estratificada fixou 1.552 registros de desenvolvimento e 389 de teste. A exploração constatou desequilíbrio de 538 exemplos de Other_Faults frente a 44 de Dirtiness no desenvolvimento e alta correlação entre Pixels_Areas e LogOfAreas. Mantive as variáveis registradas e os extremos. O kernel Jupyter limpo respondeu ao teste de execução; houve avisos de transporte TCP local e integração do ZMQ com o loop de eventos no Windows.
-- Validação externa concluída. `results/experiments/folds.json` e `resumo.json` registram 35 avaliações externas; `buscas.json` conserva os escores e parâmetros de 120 candidatos avaliados nas duas buscas (360 ajustes internos). A árvore passou de F1 macro 0,7207 para 0,7448. O ajuste da floresta não melhorou o resultado: F1 macro 0,7855 contra 0,7895 da inicial, com custo de aproximadamente 41,31 s contra 0,79 s por fold. Não houve avisos de ajuste. O protocolo seleciona a floresta inicial pelo maior F1 macro e pelo menor custo dentro da faixa de desempate. O teste final ainda estava intocado neste registro.
-- A floresta de 120 árvores foi reajustada em todo o desenvolvimento e congelada em 20:24:28 (UTC−03), com verificação prévia do esquema e da predição em registros de desenvolvimento.
-- A primeira chamada a `python run.py avaliar` gerou 389 predições. O teste produziu F1 macro 0,7913 e acurácia 0,7892. A segunda chamada reaproveitou exatamente o mesmo arquivo de predições, com SHA-256 ad59b2d41193d6235526dd797536ae04f3f6f29589137d5b9a710ec2c1c2d698. Nenhuma decisão de modelagem foi alterada após a avaliação.
-- Pendências externas: informar os três nomes, confirmar que a base não foi usada em aula e não coincide com a escolha dos demais grupos, e indicar o repositório GitHub de destino.
-- Executei os cinco notebooks com kernels limpos e conferi as saídas salvas (sem erros e sem caminhos locais). A suíte de verificação final passou novamente (7/7). Recalculei F1 macro, acurácia e matrizes a partir das predições salvas, conferi a ordem temporal e os hashes, validei os links locais e comparei as tabelas dos documentos com os resultados JSON.
-- O Git exigiu execução autorizada para atualizar o índice. Fixei LF nos arquivos de texto para manter o SHA-256 dos manifestos estável em novos checkouts no Windows.
+**No começo da sessão**
+
+Eu queria entender se as medidas de uma chapa já identificada como defeituosa davam pistas suficientes para dizer qual era o defeito. Antes de pensar nos modelos, precisava abrir a base, conferir o que vinha nela e garantir que ia conseguir repetir o trabalho depois.
+
+O primeiro tropeço veio antes de abrir o arquivo. O pip falhou com `WinError 10013` quando tentou baixar as bibliotecas do PyPI. Repeti a instalação com acesso de rede autorizado e ela terminou. Achei que a parte do ambiente estava resolvida, mas o `pytest` ainda recebia `PermissionError` ao tentar ler os pacotes na execução restrita. Rodei a suíte no contexto autorizado e registrei em `requirements.txt` as versões que funcionaram. Também tentei consultar o hardware pelo CIM e recebi um bloqueio. Como já havia indicação de oito processadores lógicos, segui com o treino sem paralelismo entre os ajustes.
+
+**Quando consegui abrir a base**
+
+Baixei o CSV público do Kaggle e depois repeti a aquisição com o KaggleHub, que trouxe a versão 1 usada no projeto. Comparei esse CSV com o arquivo original da UCI. Bateram os valores das 34 colunas, linha por linha. Guardei o SHA-256 no [manifesto dos dados](results/data_manifest.json) para identificar exatamente qual arquivo entrou no experimento.
+
+Uma coisa importante apareceu no cabeçalho. As sete últimas colunas diziam qual defeito estava presente. Conferi que cada linha marcava exatamente uma delas, reuni as sete em uma coluna de resposta e tirei os indicadores das entradas do modelo. Sobraram 27 atributos. Também conferi que não havia valores ausentes, infinitos ou linhas duplicadas. Separei 1.552 registros para desenvolver os modelos e deixei 389 reservados para o final, com a proporção das classes preservada na divisão.
+
+Nos gráficos do conjunto de desenvolvimento, a diferença entre as classes chamou atenção. Havia 538 exemplos de `Other_Faults` e 44 de `Dirtiness`. Olhar só para a acurácia poderia esconder o desempenho nas classes menores, então escolhi o F1 macro, que dá o mesmo peso a cada uma. Vi também que a área e o log da área eram muito correlacionados. Mantive as duas medidas e os valores extremos nos experimentos, já que a exploração não indicava que esses registros fossem erros de medição.
+
+**O erro no código apareceu na primeira rodada de testes**
+
+Quando a suíte finalmente rodou, seis testes passaram e um falhou. Era justamente o teste que conferia as colunas que chegavam ao modelo. Eu tinha usado `passthrough` nos modelos que recebem as medidas na escala original. Isso repassava os dados, mas deixava o teste sem acesso ao atributo `feature_names_in_`, usado para conferir os nomes das colunas.
+
+Troquei essa etapa por um `ColumnTransformer` que repassa as mesmas 27 colunas e guarda seus nomes. Rodei a suíte de novo e os sete testes passaram. Essa correção veio antes do treinamento oficial.
+
+**Na hora de comparar os modelos**
+
+Usei as mesmas cinco divisões externas para comparar a referência Dummy, a regressão logística, a árvore, a floresta e a SVM. Nas buscas da árvore e da floresta, testei 12 configurações em três folds internos por rodada externa. Antes de olhar para o teste reservado, deixei combinado no protocolo que a decisão seria pelo F1 macro externo, com preferência pela opção mais simples ou barata quando a diferença fosse de até 0,005.
+
+A busca ajudou a árvore: o F1 macro saiu de 0,7207 para 0,7448. Com a floresta, o resultado foi outro. A configuração inicial fez 0,7895, e a ajustada ficou em 0,7855. O tempo médio por fold ainda passou de 0,79 s para 41,31 s. Foi uma tentativa que tomou boa parte da execução e acabou servindo para mostrar que valia mais a pena manter a floresta inicial. Os valores ficaram nos [resultados por fold](results/experiments/folds.json) e no [registro das buscas](results/experiments/buscas.json).
+
+**Às 20h24min28s — escolha congelada**
+
+Ajustei a floresta inicial de 120 árvores com todos os registros de desenvolvimento e conferi novamente as colunas de entrada. Só depois rodei `python run.py avaliar` com o teste reservado. Foram 389 predições, com **F1 macro de 0,7913** e **acurácia de 0,7892**. Um erro que ficou evidente na matriz de confusão foi `Pastry`: 18 dos seus 32 registros foram classificados como `Other_Faults`.
+
+Chamei o comando uma segunda vez para checar se o bloqueio contra reavaliação funcionava. O arquivo de predições ficou com o mesmo SHA-256. O comando reaproveitou as predições já salvas e calculou as métricas a partir delas.
+
+**Antes de encerrar**
+
+Rodei os cinco notebooks em kernels limpos. O Jupyter emitiu avisos sobre o transporte local e a integração com o Windows, mas nenhuma célula terminou com erro. Conferi os links, refiz as contas a partir das predições salvas e rodei os testes de novo. Os sete passaram. O Git também deu trabalho na hora de gravar o índice. Consegui concluir em contexto autorizado e configurei finais de linha LF para manter os hashes dos manifestos estáveis em checkouts no Windows.
+
+Ficaram pendentes os nomes dos integrantes, a confirmação sobre o uso da base em aula e a escolha dos outros grupos, o registro de quando a escolha foi comunicada e o destino no GitHub.
+
+*Horários no fuso UTC−03. Implementação, execução e documentação com assistência do Codex.*
