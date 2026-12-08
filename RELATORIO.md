@@ -2,7 +2,7 @@
 
 ## 1. Introdução
 
-O problema tem sete classes de defeito em registros de chapas já classificadas como defeituosas.
+Quando uma chapa já foi registrada como defeituosa, ainda falta identificar qual defeito apareceu. Neste trabalho, usamos as medidas registradas para tentar reconhecer sete tipos de defeito e comparamos os modelos sob as mesmas condições.
 
 ## 2. Objetivo
 
@@ -85,7 +85,9 @@ A regra congelada selecionou **Floresta** com F1 macro externo de 0.7895. Entre 
 
 ## 11. Avaliação final
 
-Predições registradas em 2026-12-07T20:24:53-03:00.
+Depois de escolher a floresta, usamos os 389 registros que tinham ficado reservados. Ela acertou **307 casos** e errou **82**. As [predições salvas](results/final_predictions.json) foram registradas em 2026-12-07T20:24:53-03:00. As métricas e os gráficos abaixo foram calculados a partir delas.
+
+Na tabela por classe, **suporte** é o total de casos reais daquela classe, **recall** é a parcela desses casos que o modelo reconheceu, e **precisão** é a parcela das previsões daquela classe que estava correta. O **F1** combina precisão e recall.
 
 | Métrica | Teste |
 | --- | --- |
@@ -112,6 +114,10 @@ Predições registradas em 2026-12-07T20:24:53-03:00.
 
 ## 12. Interpretação dos erros
 
+Na matriz, cada linha mostra o defeito real, cada coluna mostra o que o modelo respondeu e a diagonal reúne os acertos. A primeira matriz usa contagens. Na segunda, cada linha é dividida pelo total da classe real.
+
+Em `Pastry`, o modelo acertou 12 de 32 casos e marcou 18 como `Other_Faults`. Essa linha ajuda a entender como uma acurácia geral próxima de 79% pode conviver com dificuldade em um tipo específico.
+
 Melhor F1 por classe: **Z_Scratch** (0.9459). Menor F1: **Pastry** (0.4706). Maiores confusões na direção classe real → predita: Bumps → Other_Faults (19), Pastry → Other_Faults (18), Other_Faults → Bumps (16), K_Scatch → Other_Faults (7). Com suporte pequeno, poucos erros alteram sensivelmente recall e F1. A diferença teste menos validação externa em F1 macro foi +0.0018. O teste é uma única amostra reservada e a diferença também reflete variabilidade da divisão.
 
 ## 13. Limitações
@@ -137,4 +143,4 @@ Os resultados mostram capacidade de discriminar tipos de defeito nas condições
 | Duas buscas aninhadas e seleção | [Buscas](results/experiments/buscas.json), [seleção](results/selected_model.json) e notebook 04 |
 | Teste único e verificações | [Predições](results/final_predictions.json), notebook 05 e testes em `tests/` |
 | Diário | [Registro de sessão](DIARIO.md) |
-| Uso em aula, exclusividade e integrantes | Confirmação humana pendente |
+| Uso em aula, exclusividade, aviso até 26/10 e integrantes | Confirmação humana pendente |

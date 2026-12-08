@@ -26,11 +26,11 @@ Troquei essa etapa por um `ColumnTransformer` que repassa as mesmas 27 colunas e
 
 Usei as mesmas cinco divisões externas para comparar a referência Dummy, a regressão logística, a árvore, a floresta e a SVM. Nas buscas da árvore e da floresta, testei 12 configurações em três folds internos por rodada externa. Antes de olhar para o teste reservado, deixei combinado no protocolo que a decisão seria pelo F1 macro externo, com preferência pela opção mais simples ou barata quando a diferença fosse de até 0,005.
 
-A busca ajudou a árvore: o F1 macro saiu de 0,7207 para 0,7448. Com a floresta, o resultado foi outro. A configuração inicial fez 0,7895, e a ajustada ficou em 0,7855. O tempo médio por fold ainda passou de 0,79 s para 41,31 s. Foi uma tentativa que tomou boa parte da execução e acabou servindo para mostrar que valia mais a pena manter a floresta inicial. Os valores ficaram nos [resultados por fold](results/experiments/folds.json) e no [registro das buscas](results/experiments/buscas.json).
+Com a árvore, valeu a pena mexer nos parâmetros. O F1 macro saiu de 0,7207 para 0,7448. Com a floresta, o resultado foi outro. A configuração inicial fez 0,7895, e a ajustada ficou em 0,7855. O tempo médio por fold ainda passou de 0,79 s para 41,31 s. A busca demorou bem mais e, no fim, fiquei com a primeira floresta. Eu já tinha combinado que a escolha seria pelos resultados da validação, então fechei essa decisão antes de rodar o teste. Os valores ficaram nos [resultados por fold](results/experiments/folds.json) e no [registro das buscas](results/experiments/buscas.json).
 
 **Às 20h24min28s — escolha congelada**
 
-Ajustei a floresta inicial de 120 árvores com todos os registros de desenvolvimento e conferi novamente as colunas de entrada. Só depois rodei `python run.py avaliar` com o teste reservado. Foram 389 predições, com **F1 macro de 0,7913** e **acurácia de 0,7892**. Um erro que ficou evidente na matriz de confusão foi `Pastry`: 18 dos seus 32 registros foram classificados como `Other_Faults`.
+Ajustei a floresta inicial de 120 árvores com todos os registros de desenvolvimento e conferi novamente as colunas de entrada. Só depois rodei `python run.py avaliar` com o teste reservado. Foram 389 predições, com **F1 macro de 0,7913** e **acurácia de 0,7892**. O que mais me chamou atenção quando li a matriz foi `Pastry`. Dos seus 32 registros, 18 foram classificados como `Other_Faults`.
 
 Chamei o comando uma segunda vez para checar se o bloqueio contra reavaliação funcionava. O arquivo de predições ficou com o mesmo SHA-256. O comando reaproveitou as predições já salvas e calculou as métricas a partir delas.
 
@@ -38,6 +38,8 @@ Chamei o comando uma segunda vez para checar se o bloqueio contra reavaliação 
 
 Rodei os cinco notebooks em kernels limpos. O Jupyter emitiu avisos sobre o transporte local e a integração com o Windows, mas nenhuma célula terminou com erro. Conferi os links, refiz as contas a partir das predições salvas e rodei os testes de novo. Os sete passaram. O Git também deu trabalho na hora de gravar o índice. Consegui concluir em contexto autorizado e configurei finais de linha LF para manter os hashes dos manifestos estáveis em checkouts no Windows.
 
-Ficaram pendentes os nomes dos integrantes, a confirmação sobre o uso da base em aula e a escolha dos outros grupos, o registro de quando a escolha foi comunicada e o destino no GitHub.
+Ficaram pendentes os nomes dos integrantes, a confirmação sobre o uso da base em aula e a escolha dos outros grupos, e o registro de quando a escolha foi comunicada. Naquela sessão, o projeto ainda estava só no Git local.
 
 *Horários no fuso UTC−03. Implementação, execução e documentação com assistência do Codex.*
+
+O projeto foi publicado posteriormente no [repositório steel-ml](https://github.com/Lucas-Amaral-D/steel-ml).

@@ -2,11 +2,31 @@
 
 É possível classificar o tipo de defeito de uma chapa de aço a partir de suas características geométricas, de luminosidade e do material?
 
-Projeto acadêmico de classificação multiclasse. A cópia auditada tem 1941 registros, 27 entradas e sete classes. A base contém chapas com defeito. O artigo de origem e a licença constam abaixo. Integrantes ainda não informados. A atividade informou entrega em 07/12 e apresentação em 12/12. A confirmação de uso nas aulas e de exclusividade entre grupos permanece pendente.
+Neste trabalho, usamos medidas como área, luminosidade, espessura e tipo de aço para tentar identificar **qual defeito** aparece em uma chapa já registrada como defeituosa. Usamos o arquivo `faults.csv`, versão 1 do Kaggle, e conferimos os valores com a base original da UCI. A base tem **1.941 registros, 27 atributos e sete tipos de defeito**.
 
-## Reprodução
+No teste reservado, a floresta de 120 árvores acertou **307 de 389 casos**. O [notebook final](notebooks/05_avaliacao_final.ipynb) mostra onde ela acertou e quais defeitos mais confundiu.
 
-Ambiente verificado com Python 3.14.7. Instale as dependências com `python -m pip install -r requirements.txt`.
+## Como rodar
+
+Use o terminal na raiz do projeto. O ambiente foi testado com Python 3.14.7.
+
+```text
+python -m pip install -r requirements.txt
+```
+
+### Conferir a entrega
+
+```text
+python run.py dados
+python -m pytest -q
+python run.py avaliar
+```
+
+O primeiro comando baixa ou reutiliza o CSV e confere seu SHA-256. O segundo deve mostrar `7 passed`. O terceiro lê as predições já salvas e atualiza as métricas em [final.json](results/metrics/final.json). Você pode ler o [relatório](RELATORIO.md) e abrir os notebooks com as saídas que já vêm no repositório. Se quiser regenerá-los, execute `python run.py relatar` e `python run.py notebooks`.
+
+### Reproduzir o experimento completo
+
+Em uma **cópia separada do repositório**, preserve os manifestos de dados e divisão e remova apenas o arquivo `results/final_predictions.json` dessa cópia. As etapas de desenvolvimento e seleção são bloqueadas enquanto houver predições finais salvas. Na cópia separada, rode:
 
 ```text
 python run.py dados
@@ -19,7 +39,7 @@ python run.py relatar
 python run.py notebooks
 ```
 
-Execute da raiz. A etapa `dados` usa KaggleHub ou aceita uma cópia da mesma publicação com `--local CAMINHO`. O hash é fixado pelo manifesto. Para consultar ou regenerar as métricas do experimento entregue, rode `avaliar`, `relatar` e `notebooks` com os artefatos existentes. A avaliação reutiliza as predições congeladas. Para reprodução integral, use uma cópia de trabalho isolada, preserve os manifestos de dados e divisão e remova da cópia `results/final_predictions.json` antes de iniciar uma nova execução. O modelo binário e os dados brutos são artefatos locais, excluídos do Git.
+Se o download falhar, `python run.py dados --local CAMINHO` aceita uma cópia com o SHA-256 da publicação conferida. O CSV bruto e o modelo binário são gerados localmente.
 
 ## Resultados
 
@@ -35,12 +55,19 @@ Execute da raiz. A etapa `dados` usa KaggleHub ou aceita uma cópia da mesma pub
 
 O modelo escolhido foi **Floresta**, com F1 macro 0.7913 e acurácia 0.7892 no teste.
 
-## Organização
+## Ordem dos notebooks
 
-- `src/` contém configuração, aquisição, experimento e geração de relatórios.
-- `notebooks/` segue a ordem 01 auditoria, 02 exploração, 03 modelos iniciais, 04 buscas, 05 avaliação final.
-- `results/` contém as evidências e os resultados congelados.
-- `tests/` verifica alvo, esquema, partições, pipelines e proteção do cache.
+1. [Dados e auditoria](notebooks/01_dados_e_auditoria.ipynb)
+2. [Análise exploratória](notebooks/02_analise_exploratoria.ipynb)
+3. [Preparação e modelos](notebooks/03_preparacao_e_modelos.ipynb)
+4. [Busca e seleção](notebooks/04_busca_e_selecao.ipynb)
+5. [Avaliação final](notebooks/05_avaliacao_final.ipynb)
+
+O código está em `src/`, os resultados em `results/` e os testes em `tests/`.
+
+## Identificação do grupo
+
+Os nomes dos três integrantes ainda precisam ser preenchidos. Também falta registrar a confirmação de que a base não foi usada em aula, que nenhum outro grupo escolheu a mesma e que a escolha foi comunicada até 26/10.
 
 [Relatório completo](RELATORIO.md) · [Diário](DIARIO.md) · [Dados](data/README.md)
 

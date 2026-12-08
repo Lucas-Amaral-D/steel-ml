@@ -157,7 +157,7 @@ def report():
 
 ## 1. Introdução
 
-O problema tem sete classes de defeito em registros de chapas já classificadas como defeituosas.
+Quando uma chapa já foi registrada como defeituosa, ainda falta identificar qual defeito apareceu. Neste trabalho, usamos as medidas registradas para tentar reconhecer sete tipos de defeito e comparamos os modelos sob as mesmas condições.
 
 ## 2. Objetivo
 
@@ -220,7 +220,9 @@ A regra congelada selecionou **{selected}** com F1 macro externo de {by_name[sel
 
 ## 11. Avaliação final
 
-Predições registradas em {preds['avaliado_em']}.
+Depois de escolher a floresta, usamos os {len(split['teste'])} registros que tinham ficado reservados. Ela acertou **{int(m.trace())} casos** e errou **{int(m.sum() - m.trace())}**. As [predições salvas](results/final_predictions.json) foram registradas em {preds['avaliado_em']}. As métricas e os gráficos abaixo foram calculados a partir delas.
+
+Na tabela por classe, **suporte** é o total de casos reais daquela classe, **recall** é a parcela desses casos que o modelo reconheceu, e **precisão** é a parcela das previsões daquela classe que estava correta. O **F1** combina precisão e recall.
 
 {metrics}
 
@@ -231,6 +233,10 @@ Predições registradas em {preds['avaliado_em']}.
 ![Matriz de confusão normalizada](results/figures/confusao_normalizada.png)
 
 ## 12. Interpretação dos erros
+
+Na matriz, cada linha mostra o defeito real, cada coluna mostra o que o modelo respondeu e a diagonal reúne os acertos. A primeira matriz usa contagens. Na segunda, cada linha é dividida pelo total da classe real.
+
+Em `Pastry`, o modelo acertou {int(m[0, 0])} de {int(m[0].sum())} casos e marcou {int(m[0, CLASSES.index('Other_Faults')])} como `Other_Faults`. Essa linha ajuda a entender como uma acurácia geral próxima de 79% pode conviver com dificuldade em um tipo específico.
 
 Melhor F1 por classe: **{best}** ({per[best]['f1-score']:.4f}). Menor F1: **{worst}** ({per[worst]['f1-score']:.4f}). Maiores confusões na direção classe real → predita: {errors_text}. Com suporte pequeno, poucos erros alteram sensivelmente recall e F1. A diferença teste menos validação externa em F1 macro foi {f['f1_macro']-by_name[selected]['f1_macro_mean']:+.4f}. O teste é uma única amostra reservada e a diferença também reflete variabilidade da divisão.
 
@@ -255,18 +261,38 @@ Os resultados mostram capacidade de discriminar tipos de defeito nas condições
     ["Duas buscas aninhadas e seleção", "[Buscas](results/experiments/buscas.json), [seleção](results/selected_model.json) e notebook 04"],
     ["Teste único e verificações", "[Predições](results/final_predictions.json), notebook 05 e testes em `tests/`"],
     ["Diário", "[Registro de sessão](DIARIO.md)"],
-    ["Uso em aula, exclusividade e integrantes", "Confirmação humana pendente"]])}
+    ["Uso em aula, exclusividade, aviso até 26/10 e integrantes", "Confirmação humana pendente"]])}
 """
     (ROOT / "RELATORIO.md").write_text(docs, encoding="utf-8")
     (ROOT / "README.md").write_text(f"""{intro}
 
 {question}
 
-Projeto acadêmico de classificação multiclasse. A cópia auditada tem {data['dimensoes'][0]} registros, 27 entradas e sete classes. A base contém chapas com defeito. O artigo de origem e a licença constam abaixo. Integrantes ainda não informados. A atividade informou entrega em 07/12 e apresentação em 12/12. A confirmação de uso nas aulas e de exclusividade entre grupos permanece pendente.
+Neste trabalho, usamos medidas como área, luminosidade, espessura e tipo de aço para tentar identificar **qual defeito** aparece em uma chapa já registrada como defeituosa. Usamos o arquivo `{data['arquivo']}`, versão {data['versao']} do Kaggle, e conferimos os valores com a base original da UCI. A base tem **1.941 registros, 27 atributos e sete tipos de defeito**.
 
-## Reprodução
+No teste reservado, a floresta de 120 árvores acertou **{int(m.trace())} de {len(split['teste'])} casos**. O [notebook final](notebooks/05_avaliacao_final.ipynb) mostra onde ela acertou e quais defeitos mais confundiu.
 
-Ambiente verificado com Python {chosen['versoes']['python']}. Instale as dependências com `python -m pip install -r requirements.txt`.
+## Como rodar
+
+Use o terminal na raiz do projeto. O ambiente foi testado com Python {chosen['versoes']['python']}.
+
+```text
+python -m pip install -r requirements.txt
+```
+
+### Conferir a entrega
+
+```text
+python run.py dados
+python -m pytest -q
+python run.py avaliar
+```
+
+O primeiro comando baixa ou reutiliza o CSV e confere seu SHA-256. O segundo deve mostrar `7 passed`. O terceiro lê as predições já salvas e atualiza as métricas em [final.json](results/metrics/final.json). Você pode ler o [relatório](RELATORIO.md) e abrir os notebooks com as saídas que já vêm no repositório. Se quiser regenerá-los, execute `python run.py relatar` e `python run.py notebooks`.
+
+### Reproduzir o experimento completo
+
+Em uma **cópia separada do repositório**, preserve os manifestos de dados e divisão e remova apenas o arquivo `results/final_predictions.json` dessa cópia. As etapas de desenvolvimento e seleção são bloqueadas enquanto houver predições finais salvas. Na cópia separada, rode:
 
 ```text
 python run.py dados
@@ -279,7 +305,7 @@ python run.py relatar
 python run.py notebooks
 ```
 
-Execute da raiz. A etapa `dados` usa KaggleHub ou aceita uma cópia da mesma publicação com `--local CAMINHO`. O hash é fixado pelo manifesto. Para consultar ou regenerar as métricas do experimento entregue, rode `avaliar`, `relatar` e `notebooks` com os artefatos existentes. A avaliação reutiliza as predições congeladas. Para reprodução integral, use uma cópia de trabalho isolada, preserve os manifestos de dados e divisão e remova da cópia `results/final_predictions.json` antes de iniciar uma nova execução. O modelo binário e os dados brutos são artefatos locais, excluídos do Git.
+Se o download falhar, `python run.py dados --local CAMINHO` aceita uma cópia com o SHA-256 da publicação conferida. O CSV bruto e o modelo binário são gerados localmente.
 
 ## Resultados
 
@@ -287,12 +313,19 @@ Execute da raiz. A etapa `dados` usa KaggleHub ou aceita uma cópia da mesma pub
 
 O modelo escolhido foi **{selected}**, com F1 macro {f['f1_macro']:.4f} e acurácia {f['acuracia']:.4f} no teste.
 
-## Organização
+## Ordem dos notebooks
 
-- `src/` contém configuração, aquisição, experimento e geração de relatórios.
-- `notebooks/` segue a ordem 01 auditoria, 02 exploração, 03 modelos iniciais, 04 buscas, 05 avaliação final.
-- `results/` contém as evidências e os resultados congelados.
-- `tests/` verifica alvo, esquema, partições, pipelines e proteção do cache.
+1. [Dados e auditoria](notebooks/01_dados_e_auditoria.ipynb)
+2. [Análise exploratória](notebooks/02_analise_exploratoria.ipynb)
+3. [Preparação e modelos](notebooks/03_preparacao_e_modelos.ipynb)
+4. [Busca e seleção](notebooks/04_busca_e_selecao.ipynb)
+5. [Avaliação final](notebooks/05_avaliacao_final.ipynb)
+
+O código está em `src/`, os resultados em `results/` e os testes em `tests/`.
+
+## Identificação do grupo
+
+Os nomes dos três integrantes ainda precisam ser preenchidos. Também falta registrar a confirmação de que a base não foi usada em aula, que nenhum outro grupo escolheu a mesma e que a escolha foi comunicada até 26/10.
 
 [Relatório completo](RELATORIO.md) · [Diário](DIARIO.md) · [Dados](data/README.md)
 
