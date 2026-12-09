@@ -155,6 +155,8 @@ def report():
 - Buscema, M., Terzi, S. e Tastle, W. (2010). [Steel Plates Faults — UCI, DOI 10.24432/C5J88N](https://doi.org/10.24432/C5J88N). A [ficha UCI](https://archive.ics.uci.edu/dataset/198/steel+plates+faults) declara licença CC BY 4.0 para a fonte original."""
     docs = f"""{intro}
 
+Samuel Matsukami e Lucas Amaral.
+
 ## 1. Introdução
 
 Quando uma chapa já foi registrada como defeituosa, ainda falta identificar qual defeito apareceu. Neste trabalho, usamos as medidas registradas para tentar reconhecer sete tipos de defeito e comparamos os modelos sob as mesmas condições.
@@ -261,7 +263,7 @@ Os resultados mostram capacidade de discriminar tipos de defeito nas condições
     ["Duas buscas aninhadas e seleção", "[Buscas](results/experiments/buscas.json), [seleção](results/selected_model.json) e notebook 04"],
     ["Teste único e verificações", "[Predições](results/final_predictions.json), notebook 05 e testes em `tests/`"],
     ["Diário", "[Registro de sessão](DIARIO.md)"],
-    ["Uso em aula, exclusividade, aviso até 26/10 e integrantes", "Confirmação humana pendente"]])}
+    ["Uso em aula, exclusividade e aviso até 26/10", "Confirmação humana pendente"]])}
 """
     (ROOT / "RELATORIO.md").write_text(docs, encoding="utf-8")
     (ROOT / "README.md").write_text(f"""{intro}
@@ -325,7 +327,9 @@ O código está em `src/`, os resultados em `results/` e os testes em `tests/`.
 
 ## Identificação do grupo
 
-Os nomes dos três integrantes ainda precisam ser preenchidos. Também falta registrar a confirmação de que a base não foi usada em aula, que nenhum outro grupo escolheu a mesma e que a escolha foi comunicada até 26/10.
+Samuel Matsukami e Lucas Amaral.
+
+Ainda falta registrar a confirmação de que a base não foi usada em aula, que nenhum outro grupo escolheu a mesma e que a escolha foi comunicada até 26/10.
 
 [Relatório completo](RELATORIO.md) · [Diário](DIARIO.md) · [Dados](data/README.md)
 

@@ -1,5 +1,7 @@
 # Classificação de defeitos em chapas de aço
 
+Samuel Matsukami e Lucas Amaral.
+
 ## 1. Introdução
 
 Quando uma chapa já foi registrada como defeituosa, ainda falta identificar qual defeito apareceu. Neste trabalho, usamos as medidas registradas para tentar reconhecer sete tipos de defeito e comparamos os modelos sob as mesmas condições.
@@ -143,4 +145,4 @@ Os resultados mostram capacidade de discriminar tipos de defeito nas condições
 | Duas buscas aninhadas e seleção | [Buscas](results/experiments/buscas.json), [seleção](results/selected_model.json) e notebook 04 |
 | Teste único e verificações | [Predições](results/final_predictions.json), notebook 05 e testes em `tests/` |
 | Diário | [Registro de sessão](DIARIO.md) |
-| Uso em aula, exclusividade, aviso até 26/10 e integrantes | Confirmação humana pendente |
+| Uso em aula, exclusividade e aviso até 26/10 | Confirmação humana pendente |

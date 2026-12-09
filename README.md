@@ -67,7 +67,9 @@ O código está em `src/`, os resultados em `results/` e os testes em `tests/`.
 
 ## Identificação do grupo
 
-Os nomes dos três integrantes ainda precisam ser preenchidos. Também falta registrar a confirmação de que a base não foi usada em aula, que nenhum outro grupo escolheu a mesma e que a escolha foi comunicada até 26/10.
+Samuel Matsukami e Lucas Amaral.
+
+Ainda falta registrar a confirmação de que a base não foi usada em aula, que nenhum outro grupo escolheu a mesma e que a escolha foi comunicada até 26/10.
 
 [Relatório completo](RELATORIO.md) · [Diário](DIARIO.md) · [Dados](data/README.md)
 
